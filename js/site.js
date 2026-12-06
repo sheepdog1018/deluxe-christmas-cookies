@@ -36,6 +36,18 @@
     });
   });
   updateProgress();
+  // Each recipe's New Batch button clears only its ingredient checklist,
+  // including the persisted state used to restore checkmarks after refresh.
+  document.querySelectorAll('[data-reset-list]').forEach(button => {
+    button.addEventListener('click', () => {
+      const listName = button.dataset.resetList;
+      checkboxes.filter(el => el.closest('[data-list]')?.dataset.list === listName).forEach(el => {
+        el.checked = false;
+        saved[el.dataset.id] = false;
+      });
+      try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch { /* storage unavailable */ }
+    });
+  });
   document.getElementById('reset-shopping')?.addEventListener('click', () => {
     checkboxes.filter(el => el.closest('[data-list="shopping"]')).forEach(el => { el.checked = false; saved[el.dataset.id] = false; });
     try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch { /* storage unavailable */ }
