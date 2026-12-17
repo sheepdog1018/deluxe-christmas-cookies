@@ -3,7 +3,7 @@
 A standalone, responsive holiday website for GitHub Pages. No third-party website builder, embed iframe, framework, Node, or build tools required.
 
 ## Pages
-- `index.html` — home page with hero, vintage GIF, welcome, holiday story, recipe links, and seasonal greeting.
+- `index.html` — home page with hero, vintage animation, welcome, holiday story, recipe links, and seasonal greeting.
 - `recipes.html` — original sugar-cookie and icing recipes, Christmas countdown, interactive ingredient and shopping lists, print styles.
 - `css/styles.css` — all styling, responsive behavior, and print rules.
 - `js/site.js` — mobile menu, persistent checklists, countdown, print button.
@@ -11,8 +11,8 @@ A standalone, responsive holiday website for GitHub Pages. No third-party websit
 
 ## Customize images
 
-1. **Hero image (PLACEHOLDER):** In `css/styles.css`, near the top, find `--hero-image:none`. Change it to `--hero-image:url('https://YOUR-HOST/YOUR-HERO-IMAGE.jpg')`. This is the large Christmas cookie/tree hero illustration from the original site. Until replaced, a warm Christmas-themed gradient displays as a fallback.
-2. **Welcome animation:** In `index.html`, the GIF uses your corrected URL: `https://i.postimg.cc/tRhtRrcj/In-Shot-20261106-101318757.gif`. Replace the `src` if that changes.
+1. **Hero image:** Put any replacement image in `assets/`. If you set `--hero-image` in `css/styles.css`, reference the file relative to the stylesheet, for example `url('../assets/hero-christmas.jpg')`.
+2. **Welcome animation:** `index.html` loads `assets/christmas-cookie-hero.webp`. Keep any replacement animation in `assets/` and update the `src` to its relative path.
 3. **Holiday greeting card:** `assets/christmas-card.png` is included already. Replace the file to change the picture.
 4. **Cookie thumbnails:** The recipe teasers currently use CSS decorative placeholders. You can replace the `.teaser-art` blocks in `index.html` with your cookie photographs at any time.
 5. **Logo:** The logo is currently a stylized CSS badge, rather than the existing Google Sites icon. Replace `.brand-mark` in both HTML pages with your own image if desired.
