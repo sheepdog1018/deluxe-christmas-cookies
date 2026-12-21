@@ -13,6 +13,46 @@
 <a href="https://www.noradsanta.org/en/" target="_blank" rel="noopener">Track with NORAD ↗</a>
 </div>
 <div id="stops"></div>
+<section id="leaderboard" aria-labelledby="boardTitle">
+ <h2 id="boardTitle">★ &nbsp; Arcade high scores &nbsp; ★</h2>
+ <div id="leaders"></div>
+ <div id="boardNote" role="status">Checking shared scores…</div>
+ <button id="retryBoard" hidden>Try again</button>
+</section>
+<dialog id="entry" aria-labelledby="recordTitle">
+ <form id="recordForm">
+ <strong id="recordTitle">New high score!</strong>
+ <p id="resultText"></p>
+ <label for="letters">Enter your 3 initials</label>
+ <input id="letters" maxlength="3" pattern="[A-Z]{3}" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA" autofocus>
+ <div id="entryMessage" role="status"></div>
+ <button type="submit" id="saveScore">Post score</button>
+ <button type="button" id="later">Later</button>
+ </form>
+</dialog>
+<style>
+#leaderboard,#entry{background:#102d2b;color:#fff3cf;border:2px solid #d8b272;border-radius:18px;text-align:center;padding:16px;margin:16px auto;box-shadow:inset 0 0 0 5px #0c2422,inset 0 0 0 6px #dfb97355}
+#leaderboard h2,#recordTitle{color:#ffda87;font:bold clamp(16px,4vw,22px) Georgia,serif;margin:3px 0 12px}
+#leaders{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#leaders article{padding:12px 4px;border-radius:11px;background:repeating-linear-gradient(0deg,#071b1d 0 3px,#0b2223 3px 5px);display:grid;place-items:center;align-content:start}
+#leaders b{font-size:16px}
+#leaders strong{color:#88f6cb;letter-spacing:.15em;font:bold 28px monospace;text-shadow:0 0 13px #42ddaa75}
+#leaders span,#resultText{color:#ffdd90;font:700 16px/1.6 monospace}
+#leaders button,#entry #saveScore{background:#ffdc91;color:#442122;padding:8px 14px;margin-top:8px;font-size:14px;font-weight:bold}
+#leaders button:hover,#entry #saveScore:hover{background:#fff2c7}
+#boardNote,#entryMessage{font-size:13px;margin-top:10px;color:#d5e6dd}
+#entry{margin:auto;width:min(350px,92vw);padding:24px;z-index:1}
+#entry::backdrop{background:#051917cc}
+#letters{display:block;box-sizing:border-box;width:156px;margin:12px auto;background:#071b1d;color:#88f6cb;font:bold 36px monospace;letter-spacing:.4em;padding:8px 0 8px .4em;text-align:center;border:2px solid #80dcb8;border-radius:8px}
+#entry button{margin:5px}
+@media(max-width:700px){
+ #leaders{grid-template-columns:1fr}
+ #leaders article{grid-template-columns:1fr auto;align-items:center;padding:10px 12px}
+ #leaders b,#leaders span{justify-self:start;font-size:14px}
+ #leaders strong{grid-row:1/3;grid-column:2;font-size:22px}
+ #leaders button{grid-column:1/-1}
+}
+</style>
 <aside class="quest-pass">
   <div><strong>Christmas Quest</strong><span>Private game for our household. Only works on our home network.</span></div>
   <a href="http://192.168.1.203:8765/" target="_blank" rel="noopener noreferrer" aria-label="VIP Area — open Christmas Quest on our home network">
@@ -170,6 +210,7 @@ function beep(freq){
 get('sound').onclick=()=>{if(!window.AudioContext)return;audio??=new AudioContext();audio.resume();muted=!muted;get('sound').textContent=muted?'Sound off':'Sound on';beep(700);if(state==='playing'&&mode!==2)board.focus()};
 function burst(x,y,col=gold){beep(col===red?140:880);for(let i=0;i<12;i++)particles.push({x,y,dx:Math.sin(i*2)*95,dy:Math.cos(i*2)*95,age:0,col})}
 function reset(){
+ round++;
  score=time=shield=spawn=wait=0;player=target=sleigh=200;held=0;lane=2;hp=3;dir=1;chimney=270;
  rows=[];gifts=[];particles=[];open=[];found=new Set();
  deck=Array.from({length:16},(_,i)=>i%8);
@@ -187,15 +228,114 @@ function overlay(s,title,info){
  state=s;held=0;cancelAnimationFrame(frame);tiles.inert=true;cover.hidden=false;get('headline').textContent=title;get('how').textContent=info;
  get('pausegame').disabled=true;get('startgame').textContent=s==='ready'?'Play':s==='paused'?'Resume':'Play again';get('startgame').focus()
 }
+const endpoint='https://stone-arcade-scores.verdantbloom5.chatgpt.site/scores';
+const entry=get('entry'), letters=get('letters'), note=get('boardNote');
+let leaders=[],pending=null,posting=false,requestNumber=0,known=false;
+const personal=games.map((_,i)=>Number(safeGet('stone-arcade-'+i))||0);
+const beats=(i,n,old)=>n>0&&(!old||(i===2?n<old:n>old));
+const formatted=(i,n)=>n.toLocaleString('en-US')+(i===2?' moves':' pts');
+function showRecords(data){
+ if(!Array.isArray(data.records))throw Error();
+ leaders=games.map((_,i)=>data.records.find(row=>row.game===i));
+ known=true;
+ get('leaders').replaceChildren();
+ games.forEach(([name],i)=>{
+  const winner=leaders[i],slot=document.createElement('article');
+  slot.innerHTML='<b></b><strong></strong><span></span>';
+  slot.children[0].textContent=name;
+  slot.children[1].textContent=winner?winner.initials:'---';
+  slot.children[2].textContent=winner?formatted(i,winner.score):'Open spot';
+  if(beats(i,personal[i],winner?.score)){
+   const b=document.createElement('button');
+   b.textContent='Claim '+formatted(i,personal[i]);
+   b.onclick=()=>promptScore(i,personal[i]);slot.append(b)
+  }
+  get('leaders').append(slot);
+ });
+ get('retryBoard').hidden=true;
+ note.textContent='Highest points win • Fewest moves win Stocking Pairs • Ties keep the first score';
+}
+async function contact(options){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+ try{
+  const res=await fetch(endpoint,{...options,credentials:'omit',cache:'no-store',signal:controller.signal});
+  if(!res.ok)throw Error();
+  return await res.json()
+ }finally{clearTimeout(timer)}
+}
+async function refreshScores(){
+ if(posting)return;
+ const id=++requestNumber;
+ try{
+  const data=await contact({});
+  if(id===requestNumber)showRecords(data);
+  return true
+ }catch{
+  if(id===requestNumber){
+   note.textContent=(known?'Showing last known scores. ':'')+'Leaderboard offline. You can still play and save personal bests.';
+   get('retryBoard').hidden=false
+  }
+  return false
+ }
+}
+function promptScore(game,n){
+ if(entry.open||posting)return;
+ pending={game,score:n};letters.value='';
+ get('recordTitle').textContent='★ New high score! ★';
+ get('resultText').textContent=games[game][0]+' • '+formatted(game,n);
+ get('entryMessage').textContent='Your initials will be public.';
+ get('recordForm').querySelectorAll('input,label,button').forEach(el=>el.hidden=false);
+ get('later').textContent='Later';entry.showModal();letters.focus()
+}
+letters.oninput=()=>{letters.value=letters.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,3)};
+get('later').onclick=()=>entry.close();
+entry.oncancel=e=>{if(posting)e.preventDefault()};
+get('recordForm').onsubmit=async e=>{
+ e.preventDefault();if(posting||!pending||!/^[A-Z]{3}$/.test(letters.value))return;
+ posting=true;++requestNumber;
+ const controls=[letters,get('saveScore'),get('later')];
+ controls.forEach(el=>el.disabled=true);
+ get('entryMessage').textContent='Saving…';
+ try{
+  const data=await contact({method:'POST',body:JSON.stringify({...pending,initials:letters.value})});
+  showRecords(data);
+  const current=leaders[pending.game];
+  const won=data.accepted||(current?.score===pending.score&&current.initials===letters.value);
+  get('recordTitle').textContent=won?'★ Score posted! ★':'Record already claimed';
+  get('entryMessage').textContent=current.initials+' • '+formatted(pending.game,current.score);
+  pending=null;
+  letters.hidden=get('saveScore').hidden=entry.querySelector('label').hidden=true;
+  get('later').textContent='Done'
+ }catch{
+  get('entryMessage').textContent='Couldn’t confirm the score. Try again or claim it later on this device.'
+ }finally{posting=false;controls.forEach(el=>el.disabled=false);if(!pending)get('later').focus()}
+};
+let round=0;
+async function checkRecord(i,n,runId){
+ if(!n)return;
+ if(beats(i,n,personal[i]))personal[i]=n;
+ if(await refreshScores()){
+  if(runId===round&&room.open&&state==='done'&&i===mode&&n===personal[i]&&beats(i,n,leaders[i]?.score))promptScore(i,n)
+ }else if(runId===round&&room.open&&state==='done')get('how').textContent+=' • Leaderboard offline. Check back to claim a qualifying best.'
+}
+get('retryBoard').onclick=refreshScores;
+refreshScores();
+setInterval(()=>{if(!document.hidden&&!room.open&&!entry.open)refreshScores()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!room.open)refreshScores()});
+window.addEventListener('storage',e=>{
+ const i=games.findIndex((_,j)=>e.key==='stone-arcade-'+j);
+ if(i>=0){personal[i]=Number(e.newValue)||0;if(mode===i)best=personal[i];refreshScores()}
+});
+
 function finish(){
  const record=score>0&&(!best||(mode===2?score<best:score>best));
  if(record){best=score;safeSet('stone-arcade-'+mode,String(score))}
- overlay('done',record?'New personal best!':['Run complete!','Time’s up!','All pairs found!'][mode],score+(mode===2?' moves':' points')+' • Best '+best);beep(560)
+ overlay('done',record?'New personal best!':['Run complete!','Time’s up!','All pairs found!'][mode],score+(mode===2?' moves':' points')+' • Best '+best);beep(560);checkRecord(mode,score,round)
 }
 function pause(){if(state==='playing')overlay('paused','Paused',games[mode][2])}
 get('pausegame').onclick=pause;
 get('closegame').onclick=()=>room.close();
-room.onclose=()=>{state='closed';cancelAnimationFrame(frame)};
+room.onclose=()=>{if(entry.open)entry.close();state='closed';cancelAnimationFrame(frame)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('blur',pause);
 get('startgame').onclick=()=>{
