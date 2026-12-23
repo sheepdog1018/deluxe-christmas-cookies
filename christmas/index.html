@@ -13,6 +13,12 @@
 <a href="https://www.noradsanta.org/en/" target="_blank" rel="noopener">Track with NORAD ↗</a>
 </div>
 <div id="stops"></div>
+<a id="patrol" href="./peppermint-patrol/">
+ <img src="./peppermint-patrol/village.jpg" alt="" width="760" height="380">
+ <div><small>✦ &nbsp; 3D Adventure</small><strong>Peppermint Patrol</strong>
+ <span>Clear eight workshops and save Santa’s gifts with your candy cane blaster.</span>
+ <b>Play patrol &nbsp; →</b></div>
+</a>
 <section id="leaderboard" aria-labelledby="boardTitle">
  <h2 id="boardTitle">★ &nbsp; Arcade high scores &nbsp; ★</h2>
  <div id="leaders"></div>
@@ -72,6 +78,16 @@
 </dialog>
 <style>
 #arcade{margin-bottom:38px}
+#patrol{display:grid;grid-template-columns:44% 1fr;margin-top:16px;overflow:hidden;border:2px solid #dbbd85;border-radius:20px;background:linear-gradient(120deg,#162e46,#113734);color:#fff3d4;text-decoration:none;transition:transform .2s;box-shadow:0 6px 16px #0b1a1844}
+#patrol:hover{transform:translateY(-4px)}
+#patrol img{width:100%;height:100%;object-fit:cover;min-height:0}
+#patrol div{padding:20px clamp(18px,3vw,38px);align-self:center}
+#patrol small{color:#8af1d9;letter-spacing:.17em;font-size:11px;font-weight:bold;text-transform:uppercase}
+#patrol strong{display:block;font:bold clamp(24px,3vw,35px)/1.16 Georgia,serif;margin:5px 0 8px}
+#patrol span{display:block;font-size:15px;line-height:1.42;max-width:390px}
+#patrol b{display:inline-block;color:#642432;background:#ffe4a1;border-radius:30px;padding:8px 20px;margin-top:14px;font-size:15px}
+#patrol:hover b{background:#fff4ca}
+@media(max-width:720px){#patrol{grid-template-columns:1fr}#patrol img{height:auto}#patrol div{padding:15px 18px 18px}}
 .quest-pass{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:17px 22px;border:1px solid #dbbd85;border-radius:18px;background:#143d36;color:#fff3d4}
 .quest-pass strong{display:block;font:bold 22px Georgia,serif;color:#ffe4a1}
 .quest-pass span{display:block;margin-top:4px;font-size:14px}
