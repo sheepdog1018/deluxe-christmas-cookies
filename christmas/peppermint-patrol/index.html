@@ -219,6 +219,9 @@
 #quickPanel #ownerLock{display:none}
 @media(max-width:670px) and (orientation:portrait){#welcome{background:linear-gradient(#03132c65,#041930ba 40%,#04172be8);padding:4vh 5vw;justify-content:center}#launch{display:grid;justify-items:center;text-align:center}#launch h1{font-size:12vw;margin-bottom:9vh}#quickPanel #bindings{grid-template-columns:1fr}}
 @media(max-height:500px){#welcome{padding:12px 5vw}#launch h1{font-size:10.4vh;margin:9px 0 16px}#routes button{height:37px;font-size:14px}#routes{width:250px}#launch a{margin-top:13px;font-size:12px}#quickPanel #details{max-height:49vh}}
+#gameCredit{position:absolute;right:3vw;bottom:3vh;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;font-size:13px;font-weight:500;color:#dbedff;text-shadow:0 1px 4px #031730;background:#061c33de;border-radius:10px;padding:7px 11px;pointer-events:none}
+#gameCredit strong{color:#9dfbe6;font-weight:800}#gameCredit b{font-weight:800;color:#ffe298}
+@media(max-width:760px),(max-height:390px){#gameCredit{position:static;width:fit-content;max-width:85vw;margin-top:12px;font-size:12px;padding:5px 8px;gap:4px 9px}}
 </style>
 <canvas id="view"></canvas><canvas id="hud"></canvas>
 <div id="touch" hidden><button hidden data-key="sentry" id="plantGun" style="left:3%;bottom:48%">SENTRY</button><button hidden data-key="helo" id="callHelo" style="left:16%;bottom:50%">HELO</button><button hidden data-key="laser" id="paintTarget" style="left:16%;bottom:31%">LASER</button><button id="useTask" hidden data-key="KeyE" style="right:33%;bottom:29%">USE</button><button data-key="low" style="left:15%;bottom:6%">LOW</button><button id="fragCount" data-key="frag" style="right:30%;bottom:8%">FRAG</button><button data-key="sidearm" style="left:3%;bottom:29%">P-229</button><button style="right:3%;bottom:12%;width:80px;height:80px" data-key="fire">FIRE</button><button style="left:3%;bottom:50%" data-key="aim">ADS</button><button style="right:4%;bottom:41%" data-key="KeyR">LOAD</button><button style="right:18%;bottom:5%" data-key="Space">JUMP</button><button style="right:18%;bottom:26%" data-key="swap">SWAP</button><button style="right:46%;top:2%;height:32px;width:42px" data-key="pause">Ⅱ</button></div>
@@ -292,6 +295,7 @@
  <button id="quickSettings"><svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 12h10m5 0h3M3 18h3m5 0h10"/><circle cx="9.5" cy="6" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg>Controls &amp; Settings</button>
  </div>
  <a href="../#arcade">← Christmas Hub</a>
+ <div id="gameCredit"><span>Developed by <strong>TerryTRex2034</strong></span><b>Version 1.0</b></div>
  </div>
  <div id="quickPanel" hidden>
  <div id="quickTop"><button id="closeQuick">‹ Back</button><strong>Controls &amp; Settings</strong></div>
